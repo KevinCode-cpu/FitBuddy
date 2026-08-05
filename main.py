@@ -240,7 +240,7 @@ def main():
         # Graceful handling: if the WebRTC connection fails to establish (e.g. the
         # camera was denied, or the media path is unreachable), show a helpful
         # message instead of a silent black box.
-        if context is not None and context.state.playing is False and context.state.signaling_state == "closed":
+        if context is not None and context.state.playing is False:
             st.warning(
                 "⚠️ Could not connect to the camera. Please make sure you have granted "
                 "camera permission in your browser, then click START again. "
