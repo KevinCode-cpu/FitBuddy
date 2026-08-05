@@ -25,6 +25,8 @@ connection never completes and the camera never opens on the deployed link (work
 - [x] Add `get_rtc_configuration()` helper reading TURN/STUN from env/secrets with OpenRelay default.
 - [x] Wire the new `rtc_configuration` into `webrtc_streamer(...)` in `main.py`.
 - [x] Add graceful WebRTC connection-failure message in `main.py`.
+- [x] Fix `StreamlitSecretNotFoundError` (guard `st.secrets` access with try/except).
+- [x] Fix `WebRtcStreamerState.signaling_state AttributeError` (use `context.state.playing` only).
 - [x] Document how to override TURN credentials via Streamlit secrets / `.env`.
 
 ## How to use your own TURN credentials (optional)
