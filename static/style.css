@@ -1,0 +1,266 @@
+/* ===== AI Gym Trainer - Custom Styles ===== */
+/* Dark theme optimized for Streamlit sidebar + main area */
+
+/* --- Global Typography --- */
+* {
+    font-family: 'AdobeClean', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+html, body, [class*="css"] {
+    font-family: 'AdobeClean', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* --- Main Container --- */
+.main > div {
+    padding: 1rem 2rem;
+}
+
+/* --- Headers --- */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'AdobeClean', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+h1 {
+    font-size: 2.25rem;
+    background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+}
+
+/* --- Sidebar --- */
+section[data-testid="stSidebar"] {
+    background-color: #0d1117;
+    border-right: 1px solid #1e232b;
+}
+
+section[data-testid="stSidebar"] .stButton button {
+    width: 100%;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+section[data-testid="stSidebar"] .stButton button[kind="primary"] {
+    background: linear-gradient(135deg, #00c6ff, #0072ff);
+    color: white;
+    border: none;
+}
+
+section[data-testid="stSidebar"] .stButton button[kind="primary"]:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(0, 114, 255, 0.4);
+}
+
+section[data-testid="stSidebar"] .stButton button:not([kind="primary"]) {
+    background: #1e232b;
+    color: #c9d1d9;
+    border: 1px solid #30363d;
+}
+
+section[data-testid="stSidebar"] .stButton button:not([kind="primary"]):hover {
+    background: #30363d;
+    border-color: #58a6ff;
+}
+
+/* --- Metrics --- */
+div[data-testid="stMetric"] {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 1rem 0.75rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    transition: all 0.2s ease;
+}
+
+div[data-testid="stMetric"]:hover {
+    border-color: #58a6ff;
+    box-shadow: 0 4px 12px rgba(0, 114, 255, 0.15);
+    transform: translateY(-2px);
+}
+
+div[data-testid="stMetric"] > div:first-child {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #8b949e;
+    font-weight: 600;
+}
+
+div[data-testid="stMetric"] > div:nth-child(2) {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #58a6ff;
+}
+
+/* --- Info Box --- */
+div.stInfo {
+    background: #0d1b2a;
+    border: 1px solid #1e3a5f;
+    border-left: 4px solid #0072ff;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+}
+
+div.stInfo p {
+    font-size: 0.9rem;
+    color: #c9d1d9;
+}
+
+/* --- Dividers --- */
+hr {
+    border-color: #30363d;
+    margin: 1rem 0;
+}
+
+/* --- Selectbox / Inputs --- */
+div[data-baseweb="select"] > div {
+    background-color: #161b22 !important;
+    border: 1px solid #30363d !important;
+    border-radius: 8px !important;
+    color: #c9d1d9 !important;
+}
+
+div[data-baseweb="select"] > div:hover {
+    border-color: #58a6ff !important;
+}
+
+input[type="text"], input[type="number"] {
+    background-color: #161b22 !important;
+    border: 1px solid #30363d !important;
+    border-radius: 8px !important;
+    color: #c9d1d9 !important;
+}
+
+input[type="text"]:focus, input[type="number"]:focus {
+    border-color: #58a6ff !important;
+    box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.2) !important;
+}
+
+/* --- Number Input --- */
+div[data-testid="stNumberInput"] label {
+    color: #8b949e;
+    font-weight: 500;
+}
+
+/* --- Caption --- */
+.stCaption {
+    color: #8b949e;
+    font-size: 0.85rem;
+}
+
+/* --- Subheaders --- */
+.stSubheader {
+    font-weight: 700;
+    color: #e6edf3;
+    border-bottom: 2px solid #21262d;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+/* --- Tabs (if used later) --- */
+button[data-baseweb="tab"] {
+    color: #8b949e;
+    font-weight: 500;
+}
+
+button[data-baseweb="tab"][aria-selected="true"] {
+    color: #58a6ff;
+    border-bottom-color: #58a6ff;
+}
+
+/* --- Progress bars (if used later) --- */
+div[role="progressbar"] {
+    background-color: #21262d !important;
+}
+
+div[role="progressbar"] > div {
+    background: linear-gradient(90deg, #00c6ff, #0072ff) !important;
+}
+
+/* --- Error messages --- */
+div.stAlert {
+    border-radius: 8px;
+    border: 1px solid;
+}
+
+div.stAlert[data-baseweb="notification"] {
+    border-left-width: 4px;
+}
+
+/* --- Login Wall --- */
+/* Center the login form container */
+div[data-testid="stForm"] {
+    max-width: 400px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+div[data-testid="stForm"] button {
+    background: linear-gradient(135deg, #00c6ff, #0072ff);
+    color: white;
+    border: none;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    transition: all 0.2s ease;
+}
+
+div[data-testid="stForm"] button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(0, 114, 255, 0.4);
+}
+
+/* --- Markdown Text --- */
+p, li, .stMarkdown {
+    color: #c9d1d9;
+    line-height: 1.6;
+}
+
+/* --- Animation for metrics update --- */
+@keyframes fadeIn {
+    from { opacity: 0.5; }
+    to { opacity: 1; }
+}
+
+div[data-testid="stMetric"] {
+    animation: fadeIn 0.3s ease;
+}
+
+/* --- Responsive adjustments --- */
+@media (max-width: 768px) {
+    .main > div {
+        padding: 0.5rem 1rem;
+    }
+    
+    section[data-testid="stSidebar"] {
+        min-width: 280px !important;
+    }
+}
+
+/* --- Scrollbar --- */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0d1117;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #30363d;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #484f58;
+}
+

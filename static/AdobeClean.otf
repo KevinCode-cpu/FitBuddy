@@ -1,0 +1,16 @@
+=== AdobeClean Font Placeholder ===
+
+Replace this file with the actual AdobeClean.otf font file.
+
+You can download AdobeClean from:
+- Adobe Fonts (if you have a Creative Cloud subscription)
+- https://fonts.adobe.com/fonts/adobe-clean
+
+If you don't have access to AdobeClean, you can:
+1. Use an alternative font like Inter, Source Sans Pro, or SF Pro
+2. Remove the font reference from main.py (the `inject_local_font` call)
+3. Update style.css to use your preferred font
+
+The font loader in style_loader.py safely skips loading if this file is missing,
+so the app will still work with system fonts as fallback.
+
