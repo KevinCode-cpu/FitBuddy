@@ -33,9 +33,14 @@ def get_rtc_configuration():
     import json
 
     # Allow overriding via Streamlit secrets first, then env vars.
+    # Note: accessing st.secrets raises StreamlitSecretNotFoundError when no
+    # secrets.toml exists, so guard it with try/except.
     raw = None
-    if hasattr(st, "secrets") and "RTC_CONFIGURATION" in st.secrets:
-        raw = st.secrets["RTC_CONFIGURATION"]
+    try:
+        if hasattr(st, "secrets") and "RTC_CONFIGURATION" in st.secrets:
+            raw = st.secrets["RTC_CONFIGURATION"]
+    except Exception:
+        raw = None
     if not raw:
         raw = os.getenv("RTC_CONFIGURATION")
 
@@ -358,4 +363,3 @@ def reset_progress():
 
 if __name__ == "__main__":
     main()
-
