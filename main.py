@@ -17,6 +17,67 @@ from services.coaching.LLM import LLMCoach
 from services.coaching.voice_pipeline import VoicePipeline, autoplay_audio
 from groq import Groq
 
+
+def get_rtc_configuration():
+    """Return a WebRTC RTCConfiguration that works both locally and on deployed hosts.
+
+    Locally, a plain STUN server is enough because the browser and server are on the
+    same network. When deployed (e.g. Streamlit Community Cloud), the app server runs
+    behind a proxy with no publicly reachable media ports, so a direct browser->server
+    WebRTC connection fails. Adding a TURN relay server provides a reachable relay path.
+
+    Defaults to the free OpenRelay TURN server so the camera works immediately on Streamlit
+    Cloud with no extra signup. You can override STUN/TURN servers via environment variables
+    or Streamlit secrets (see README / TODO.md).
+    """
+    import json
+
+    # Allow overriding via Streamlit secrets first, then env vars.
+    raw = None
+    if hasattr(st, "secrets") and "RTC_CONFIGURATION" in st.secrets:
+        raw = st.secrets["RTC_CONFIGURATION"]
+    if not raw:
+        raw = os.getenv("RTC_CONFIGURATION")
+
+    if raw:
+        try:
+            cfg = json.loads(raw) if isinstance(raw, str) else raw
+            if isinstance(cfg, dict) and cfg.get("iceServers"):
+                return cfg
+        except Exception:
+            pass
+
+    stun_urls = os.getenv("STUN_URLS", "stun:stun.l.google.com:19302")
+    turn_urls = os.getenv("TURN_URLS", "")
+    turn_username = os.getenv("TURN_USERNAME", "")
+    turn_credential = os.getenv("TURN_CREDENTIAL", "")
+
+    ice_servers = [{"urls": [u.strip() for u in stun_urls.split(",") if u.strip()]}]
+
+    # Prefer overriding via TURN_URLS, else fall back to the free OpenRelay TURN server.
+    if turn_urls:
+        turn_server = {"urls": [u.strip() for u in turn_urls.split(",") if u.strip()]}
+        if turn_username:
+            turn_server["username"] = turn_username
+        if turn_credential:
+            turn_server["credential"] = turn_credential
+        ice_servers.append(turn_server)
+    else:
+        ice_servers.append(
+            {
+                "urls": [
+                    "turn:openrelay.metered.ca:80",
+                    "turn:openrelay.metered.ca:443",
+                    "turn:openrelay.metered.ca:443?transport=tcp",
+                ],
+                "username": "openrelayproject",
+                "credential": "openrelayproject",
+            }
+        )
+
+    return {"iceServers": ice_servers}
+
+
 def get_webrtc_key():
     """Return a WebRTC component key unique to the selected exercise.
 
@@ -159,7 +220,7 @@ def main():
             key=get_webrtc_key(),
             mode=WebRtcMode.SENDRECV,
             video_processor_factory=VideoProcessorClass,
-            rtc_configuration={"iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]},
+            rtc_configuration=get_rtc_configuration(),
             media_stream_constraints={
                 "video": True,
                 "audio": False
@@ -170,6 +231,17 @@ def main():
 
         sync_metrics_update(context)
         inject_webrtc_styles()
+
+        # Graceful handling: if the WebRTC connection fails to establish (e.g. the
+        # camera was denied, or the media path is unreachable), show a helpful
+        # message instead of a silent black box.
+        if context is not None and context.state.playing is False and context.state.signaling_state == "closed":
+            st.warning(
+                "⚠️ Could not connect to the camera. Please make sure you have granted "
+                "camera permission in your browser, then click START again. "
+                "If it still does not work on this hosted link, try a browser that "
+                "supports WebRTC (Chrome/Edge/Firefox)."
+            )
     st.divider()
 
     st.markdown("#### Workout History")
@@ -286,3 +358,4 @@ def reset_progress():
 
 if __name__ == "__main__":
     main()
+

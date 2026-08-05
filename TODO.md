@@ -1,32 +1,64 @@
-# TODO: Fix text & voice feedback pipeline
+# FitBuddy - AI Gym Trainer
 
-## Steps
-- [x] Fix `services/coaching/voice_pipeline.py` (remove bad imports, fix status mismatches, pass exercise/reps to LLM, wrap TTS in try/except, fix `time` shadowing bug)
-- [x] Fix `services/tracking/metrics.py` (typo `voice_pipline` → `voice_pipeline`; guard LLM/voice calls in try/except so set-tracking always advances; preserve reps/sets state when pose is lost)
-- [x] Fix `main.py` (env key typo `GROQ_APLI_KEY`, add `load_dotenv()`, wire `workout_started` event, clear `audio_to_play` after playback)
-- [x] Fix `.env` (rename `GROQ_APLI_KEY` → `GROQ_API_KEY`)
-- [x] Fix `services/vision/exercise_video_processor.py` (emit `pose_detected` metric)
-- [x] Fix `services/coaching/LLM.py` (accept & pass exercise/reps into prompt)
-- [x] Fix `services/coaching/TTS.py` (graceful fallback on gTTS failure)
-- [x] Verify all files compile (`py_compile`)
-- [x] Verify pipeline logic with mock LLM/TTS
-- [x] Verify live LLM + TTS integration (Groq API + gTTS produce text + audio)
-- [x] Verify all 10 form-issue detection scenarios across all 5 exercises
-- [x] Add offline fallback when Groq is unreachable (APIConnectionError no longer crashes)
+## Camera Not Opening on Live Link (Streamlit Community Cloud) - Fix
 
-## Out-of-bound set fix
-- [x] Clamp reps/sets to workout target (never exceed selected sets)
-- [x] Final set shows "10/10" and triggers `workout_completed`, not "take a rest"
-- [x] DB writes capped to actual target sets
-- [x] Verified: 3-set workout maxes at 3, never 4; 2 set_completed + 1 workout_completed
+### Problem
+`streamlit-webrtc` with a **server-side Python processor** (`VideoProcessorClass`) requires the
+browser to relay camera frames to/from the Streamlit server over a WebRTC media connection.
 
-## Progress reset fix
-- [x] End Workout now resets reps/sets/current_set_reps to 0
-- [x] Clears stale AI coach text & voice on end
+On **Streamlit Community Cloud**, the app server runs behind their proxy with internal-only IPs
+and no publicly reachable media ports. The `rtc_configuration` in `main.py` only listed a **STUN**
+server, which only discovers public IPs but cannot relay media. As a result, the WebRTC
+connection never completes and the camera never opens on the deployed link (works locally only).
 
-## Push-up "standing" fix
-- [x] Processor now starts on the selected exercise (`set_default_exercise`) instead of defaulting to Squats
-- [x] Added on-screen `EXERCISE:` label so the active detector is always visible
-- [x] Verified push-up detector counts reps correctly (Straight / SAGGING statuses)
-- [x] **Exercise-specific WebRTC key** (`get_webrtc_key()`): switching exercises now forces a fresh processor with the correct detector from frame #1 (no stale Squats processor showing "STANDING")
+### Fix
+1. Add **TURN relay servers** to `rtc_configuration` so the browser and server can relay media
+   through a reachable third party.
+2. Use the **free OpenRelay TURN server** as a working default so it works immediately on
+   Streamlit Cloud with no extra signup.
+3. Allow overriding TURN/STUN servers via environment variables / Streamlit secrets.
+4. Add **graceful error handling** so a failed WebRTC connection shows a friendly message instead
+   of a silent black box / crash.
+
+### Steps
+- [x] Understand the codebase and confirm root cause.
+- [x] Add `get_rtc_configuration()` helper reading TURN/STUN from env/secrets with OpenRelay default.
+- [x] Wire the new `rtc_configuration` into `webrtc_streamer(...)` in `main.py`.
+- [x] Add graceful WebRTC connection-failure message in `main.py`.
+- [x] Document how to override TURN credentials via Streamlit secrets / `.env`.
+
+## How to use your own TURN credentials (optional)
+
+The app now defaults to the free **OpenRelay** TURN server so it works immediately.
+
+If you want a production-grade TURN server (recommended for reliability — free public relays
+can be rate-limited), obtain free credentials from **Metered** (https://www.metered.ca/turn)
+or **Twilio** (https://www.twilio.com/docs/stun-turn).
+
+Then set these in your **Streamlit secrets** (Secrets tab in Streamlit Cloud dashboard):
+
+```toml
+# .streamlit/secrets.toml
+GROQ_API_KEY = "your_groq_key"
+
+# Optional: full custom RTC configuration (overrides everything below)
+RTC_CONFIGURATION = '{"iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}, {"urls": ["turn:your-server:3478"], "username": "user", "credential": "pass"}]}'
+
+# OR individual variables:
+STUN_URLS = "stun:stun.l.google.com:19302"
+TURN_URLS = "turn:your-server:3478,turn:your-server:3478?transport=tcp"
+TURN_USERNAME = "your_turn_username"
+TURN_CREDENTIAL = "your_turn_password"
+```
+
+### Deploying the fix
+Just push this change to your repo. Streamlit Community Cloud will automatically rebuild the app.
+Then use the live link and start a workout — the camera should now open and stream properly.
+
+### Troubleshooting on the live link
+- **Camera still won't open**: Check browser console (F12). Look for WebRTC / ICE failures.
+  Some corporate networks block UDP entirely; TURN over TCP (already included) usually helps.
+- **Very slow/frozen video**: The Streamlit Cloud free tier has limited CPU; MediaPipe runs
+  server-side for every frame. For best performance consider running on a VPS with more resources.
+- The app will now show a warning instead of a silent black box if the camera cannot connect.
 
