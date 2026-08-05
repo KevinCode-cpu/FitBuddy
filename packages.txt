@@ -2,5 +2,3 @@ libgl1
 libglib2.0-0t64
 libsm6
 libxext6
-
-python version - 3.11
