@@ -1,0 +1,57 @@
+name: Visit FitBuddy
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  push:
+    branches: [main]
+    paths: [.github/workflows/fitbuddy-browser-visit.yml]
+
+permissions: {}
+
+jobs:
+  visit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Install Chromium
+        run: |
+          python3 -m venv "$RUNNER_TEMP/fitbuddy-browser"
+          "$RUNNER_TEMP/fitbuddy-browser/bin/python" -m pip install playwright==1.57.0
+          "$RUNNER_TEMP/fitbuddy-browser/bin/python" -m playwright install --with-deps chromium
+
+      - name: Open FitBuddy and confirm it is ready
+        run: |
+          "$RUNNER_TEMP/fitbuddy-browser/bin/python" - <<'PY'
+          import re
+          from time import monotonic
+
+          from playwright.sync_api import sync_playwright
+
+          url = "https://fitbuddy-ai-coach.streamlit.app/"
+          wake_text = re.compile(r"Yes,\s*get this app back up!?", re.IGNORECASE)
+
+          with sync_playwright() as playwright:
+              browser = playwright.chromium.launch()
+              page = browser.new_page()
+              page.goto(url, wait_until="domcontentloaded", timeout=60_000)
+              deadline = monotonic() + 180
+              wake_clicked = False
+
+              while monotonic() < deadline:
+                  for frame in page.frames:
+                      start = frame.get_by_role("button", name="Start Session", exact=True)
+                      if start.is_visible():
+                          print("FitBuddy loaded the Start Session screen.")
+                          raise SystemExit(0)
+
+                      wake = frame.get_by_text(wake_text)
+                      if not wake_clicked and wake.first.is_visible():
+                          wake.first.click(timeout=10_000)
+                          wake_clicked = True
+                          print("Requested that Streamlit wake FitBuddy.")
+
+                  page.wait_for_timeout(2_000)
+
+              raise SystemExit("FitBuddy did not reach the Start Session screen within three minutes.")
+          PY
